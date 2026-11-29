@@ -1,0 +1,118 @@
+@model IEnumerable<QuanLyNhanVien.Models.TaiKhoan>
+@{
+    ViewData["Title"] = "Tài khoản & Phân quyền";
+    var currentUsername = (ViewBag.CurrentUsername as string) ?? "";
+}
+
+<div class="app-page-title">
+    <div class="d-flex align-items-center gap-3">
+        <div class="page-title-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div>
+            <h1 class="page-title-heading">Tài khoản &amp; Phân quyền</h1>
+            <p class="page-title-subheading">Cấp tài khoản đăng nhập, đặt lại mật khẩu và quản lý quyền Admin / User</p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>@TempData["SuccessMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>@TempData["ErrorMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<div class="main-card card">
+    <div class="card-header">
+        <h2 class="card-header-title">
+            <i class="bi bi-people-fill"></i>
+            DANH SÁCH TÀI KHOẢN HỆ THỐNG
+        </h2>
+        <a asp-action="Create" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i>Thêm mới
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4" style="min-width: 160px;">Tên đăng nhập</th>
+                        <th style="min-width: 190px;">Họ tên nhân viên</th>
+                        <th style="min-width: 140px;">Phòng ban</th>
+                        <th style="min-width: 150px;">Chức vụ</th>
+                        <th class="text-center" style="width: 130px;">Quyền hạn</th>
+                        <th class="text-end pe-4" style="width: 170px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var isSelf = string.Equals(item.TenDangNhap, currentUsername, StringComparison.OrdinalIgnoreCase);
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold text-dark">
+                                        @item.TenDangNhap
+                                        @if (isSelf)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success ms-1">Đang đăng nhập</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">@(item.NhanVien?.HoTen ?? $"NV #{item.MaNV}")</div>
+                                    <small class="text-muted">Mã NV: #@item.MaNV</small>
+                                </td>
+                                <td>@(item.NhanVien?.PhongBan?.TenPB ?? "—")</td>
+                                <td>@(item.NhanVien?.ChucVu?.TenCV ?? "—")</td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill px-3 py-2"
+                                          style="@(item.QuyenHan == "Admin" ? "background-color: #e0f3ff; color: #3f6ad8;" : "background-color: #e9ecef; color: #495057;")">
+                                        <i class="bi @(item.QuyenHan == "Admin" ? "bi-shield-check" : "bi-person") me-1"></i>@item.QuyenHan
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <a asp-action="Edit" asp-route-id="@item.TenDangNhap" class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="bi bi-pencil-square"></i> Sửa
+                                    </a>
+                                    @if (isSelf)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Không thể tự xóa tài khoản đang đăng nhập">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.TenDangNhap" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">Chưa có tài khoản nào trong hệ thống.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

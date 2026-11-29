@@ -1,0 +1,196 @@
+@model QuanLyNhanVien.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+    var hoTen = User.FindFirst("HoTen")?.Value ?? User.Identity?.Name ?? "Người dùng";
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User";
+}
+
+<!-- ArchitectUI Page Title Header -->
+<div class="app-page-title">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="page-title-icon">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div>
+                <h1 class="page-title-heading">Bảng điều khiển Quản trị Nhân sự</h1>
+                <p class="page-title-subheading">
+                    Xin chào <strong>@hoTen</strong> (<span class="text-primary fw-semibold">@role</span>) &mdash; Tổng quan nhân sự, phòng ban, chức vụ và quỹ lương kỳ tháng @Model.ThangHienTai/@DateTime.Now.Year.
+                </p>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="NhanVien" asp-action="Create" class="btn btn-primary btn-sm px-3 py-2">
+                    <i class="bi bi-person-plus-fill me-1"></i>Thêm nhân viên
+                </a>
+            }
+            <a asp-controller="ChamCong" asp-action="Index" class="btn btn-outline-primary btn-sm px-3 py-2 bg-white">
+                <i class="bi bi-calendar2-check me-1"></i>Bảng lương
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Thẻ thống kê Gradient chuẩn ArchitectUI -->
+<div class="row g-3 g-lg-4 mb-4">
+    <!-- Thẻ 1: Tổng số nhân viên -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card widget-chart bg-grad-blue h-100">
+            <div class="card-body p-3 p-lg-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <div class="widget-subheading mb-1">Tổng số nhân viên</div>
+                    <div class="widget-numbers mb-1">@Model.TongNhanVien</div>
+                    <div class="widget-description">
+                        <i class="bi bi-person-check me-1"></i>Nhân sự đang làm việc
+                    </div>
+                </div>
+                <div class="widget-icon-circle">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 2: Tổng số phòng ban -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card widget-chart bg-grad-green h-100">
+            <div class="card-body p-3 p-lg-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <div class="widget-subheading mb-1">Tổng số phòng ban</div>
+                    <div class="widget-numbers mb-1">@Model.TongPhongBan</div>
+                    <div class="widget-description">
+                        <i class="bi bi-diagram-3 me-1"></i>Đơn vị đang hoạt động
+                    </div>
+                </div>
+                <div class="widget-icon-circle">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 3: Tổng số chức vụ -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card widget-chart bg-grad-orange h-100">
+            <div class="card-body p-3 p-lg-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <div class="widget-subheading mb-1">Tổng số chức vụ</div>
+                    <div class="widget-numbers mb-1">@Model.TongChucVu</div>
+                    <div class="widget-description">
+                        <i class="bi bi-stars me-1"></i>Cấp bậc &amp; phụ cấp
+                    </div>
+                </div>
+                <div class="widget-icon-circle">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 4: Quỹ lương tháng hiện tại -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card widget-chart bg-grad-pink h-100">
+            <div class="card-body p-3 p-lg-4 d-flex align-items-center justify-content-between gap-3">
+                <div class="min-w-0">
+                    <div class="widget-subheading mb-1">QUỸ LƯƠNG THÁNG @Model.ThangHienTai/@DateTime.Now.Year</div>
+                    <div class="widget-numbers fs-4 text-truncate mb-1" title="@Model.QuyLuongThangHienTai.ToString("N0") ₫">
+                        @Model.QuyLuongThangHienTai.ToString("N0") <span class="fs-6 fw-normal">₫</span>
+                    </div>
+                    <div class="widget-description text-truncate">
+                        @if (Model.CoDuLieuChamCongThangHienTai)
+                        {
+                            <span><i class="bi bi-check-circle me-1"></i>Theo bảng chấm công</span>
+                        }
+                        else
+                        {
+                            <span><i class="bi bi-cash-coin me-1"></i>Lương CB: @Model.TongLuongCoBan.ToString("N0") ₫</span>
+                        }
+                    </div>
+                </div>
+                <div class="widget-icon-circle">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Card trắng thống kê nhân sự theo phòng ban -->
+<div class="main-card card">
+    <div class="card-header">
+        <h2 class="card-header-title">
+            <i class="bi bi-bar-chart-line-fill"></i>
+            THỐNG KÊ NHÂN SỰ THEO PHÒNG BAN
+        </h2>
+        <span class="badge rounded-pill" style="background-color: #e0f3ff; color: #3f6ad8; padding: 0.45rem 0.85rem;">
+            @Model.TongPhongBan phòng ban &bull; @Model.TongNhanVien nhân viên
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4" style="width: 70px;">STT</th>
+                        <th style="min-width: 180px;">Phòng ban</th>
+                        <th class="d-none d-md-table-cell" style="min-width: 240px;">Mô tả</th>
+                        <th class="text-center" style="width: 140px;">Số nhân viên</th>
+                        <th style="min-width: 190px;">Tỷ lệ nhân sự</th>
+                        <th class="text-end pe-4" style="width: 190px;">Tổng lương cơ bản</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.ThongKePhongBan.Any())
+                    {
+                        var stt = 1;
+                        foreach (var pb in Model.ThongKePhongBan)
+                        {
+                            <tr>
+                                <td class="ps-4 text-muted fw-semibold tabular-nums">@stt</td>
+                                <td>
+                                    <div class="fw-semibold text-dark">@pb.TenPB</div>
+                                    <div class="text-muted small d-md-none">@(pb.MoTa ?? "—")</div>
+                                </td>
+                                <td class="text-muted d-none d-md-table-cell">@(pb.MoTa ?? "—")</td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill px-3 py-2 tabular-nums"
+                                          style="@(pb.SoLuongNhanVien > 0 ? "background-color: #e0f3ff; color: #3f6ad8;" : "background-color: #e9ecef; color: #6c757d;")">
+                                        @pb.SoLuongNhanVien
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 style="width: @pb.TyLePhanTram.ToString(System.Globalization.CultureInfo.InvariantCulture)%;"
+                                                 aria-valuenow="@pb.TyLePhanTram"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <span class="small fw-semibold text-muted tabular-nums" style="min-width: 44px;">@pb.TyLePhanTram%</span>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4 fw-semibold text-dark tabular-nums text-nowrap">
+                                    @pb.TongLuongCoBan.ToString("N0") ₫
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                Chưa có dữ liệu phòng ban nào trong hệ thống.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

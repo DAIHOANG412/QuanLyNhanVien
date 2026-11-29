@@ -1,0 +1,99 @@
+@model QuanLyNhanVien.Models.NhanVien
+@{
+    ViewData["Title"] = "Chỉnh sửa Nhân viên";
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-dark mb-1">Chỉnh sửa Nhân viên</h1>
+    <p class="text-muted small mb-0">Cập nhật thông tin hồ sơ cho nhân viên <strong>#@Model.MaNV - @Model.HoTen</strong></p>
+</div>
+
+<div class="main-card card">
+    <div class="card-header">
+        <h2 class="card-header-title">
+            <i class="bi bi-pencil-square"></i>
+            CHỈNH SỬA NHÂN VIÊN #@Model.MaNV
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại
+        </a>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="MaNV" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="HoTen" class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                    <input asp-for="HoTen" class="form-control" />
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label asp-for="NgaySinh" class="form-label fw-semibold">Ngày sinh <span class="text-danger">*</span></label>
+                    <input asp-for="NgaySinh" type="date" class="form-control" />
+                    <span asp-validation-for="NgaySinh" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label asp-for="GioiTinh" class="form-label fw-semibold">Giới tính</label>
+                    <select asp-for="GioiTinh" class="form-select">
+                        <option value="">-- Chọn --</option>
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                    <span asp-validation-for="GioiTinh" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label asp-for="SDT" class="form-label fw-semibold">Số điện thoại</label>
+                    <input asp-for="SDT" class="form-control" />
+                    <span asp-validation-for="SDT" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label asp-for="LuongCoBan" class="form-label fw-semibold">Lương cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                    <input asp-for="LuongCoBan" type="number" step="100000" min="0" class="form-control" />
+                    <span asp-validation-for="LuongCoBan" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="MaPB" class="form-label fw-semibold">Phòng ban <span class="text-danger">*</span></label>
+                    <select asp-for="MaPB" asp-items="ViewBag.MaPB" class="form-select">
+                        <option value="">-- Chọn phòng ban --</option>
+                    </select>
+                    <span asp-validation-for="MaPB" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="MaCV" class="form-label fw-semibold">Chức vụ <span class="text-danger">*</span></label>
+                    <select asp-for="MaCV" asp-items="ViewBag.MaCV" class="form-select">
+                        <option value="">-- Chọn chức vụ --</option>
+                    </select>
+                    <span asp-validation-for="MaCV" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save me-1"></i>Lưu thay đổi
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

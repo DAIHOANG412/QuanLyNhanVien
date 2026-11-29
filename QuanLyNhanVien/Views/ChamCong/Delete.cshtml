@@ -1,0 +1,44 @@
+@model QuanLyNhanVien.Models.ChamCong
+@{
+    ViewData["Title"] = "Xóa Chấm công";
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-danger mb-1">Xác nhận xóa bản ghi Chấm công</h1>
+    <p class="text-muted small mb-0">Kiểm tra thông tin bảng lương trước khi xóa</p>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Nhân viên</dt>
+                    <dd class="col-sm-8 fw-semibold text-dark">@(Model.NhanVien?.HoTen ?? $"NV #{Model.MaNV}")</dd>
+
+                    <dt class="col-sm-4 text-muted">Phòng ban / Chức vụ</dt>
+                    <dd class="col-sm-8">@(Model.NhanVien?.PhongBan?.TenPB ?? "—") / @(Model.NhanVien?.ChucVu?.TenCV ?? "—")</dd>
+
+                    <dt class="col-sm-4 text-muted">Kỳ lương</dt>
+                    <dd class="col-sm-8">Tháng @Model.Thang/@Model.Nam</dd>
+
+                    <dt class="col-sm-4 text-muted">Số ngày công</dt>
+                    <dd class="col-sm-8">@Model.SoNgayCong.ToString("0.##") ngày</dd>
+
+                    <dt class="col-sm-4 text-muted">Tổng lương</dt>
+                    <dd class="col-sm-8 fw-bold text-success">@Model.TongLuong.ToString("N0") ₫</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" asp-for="MaCC" />
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>Xác nhận xóa
+                    </button>
+                    <a asp-action="Index" asp-route-thang="@Model.Thang" asp-route-nam="@Model.Nam" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Hủy bỏ
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

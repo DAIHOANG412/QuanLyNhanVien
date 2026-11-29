@@ -1,0 +1,164 @@
+@model IEnumerable<QuanLyNhanVien.Models.ChamCong>
+@{
+    ViewData["Title"] = "Chấm công & Lương";
+    var isAdmin = User.IsInRole("Admin");
+    var selectedThang = (int)(ViewBag.SelectedThang ?? DateTime.Now.Month);
+    var selectedNam = (int)(ViewBag.SelectedNam ?? DateTime.Now.Year);
+    var years = ViewBag.Years as List<int> ?? new List<int> { DateTime.Now.Year };
+    var tongQuyLuong = (decimal)(ViewBag.TongQuyLuong ?? 0m);
+}
+
+<div class="app-page-title">
+    <div class="d-flex align-items-center gap-3">
+        <div class="page-title-icon">
+            <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+        <div>
+            <h1 class="page-title-heading">Chấm công &amp; Bảng lương</h1>
+            <p class="page-title-subheading">
+                @(isAdmin ? "Quản lý ngày công và tự động tính lương cho toàn bộ nhân viên" : "Theo dõi ngày công và bảng lương cá nhân theo từng kỳ")
+            </p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>@TempData["SuccessMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>@TempData["ErrorMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<!-- Bộ lọc Tháng / Năm -->
+<div class="main-card card mb-3">
+    <div class="card-body py-3">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-6 col-md-3">
+                <label for="thang" class="form-label fw-semibold small text-muted">Tháng</label>
+                <select id="thang" name="thang" class="form-select form-select-sm">
+                    <option value="0" selected="@(selectedThang == 0)">Tất cả các tháng</option>
+                    @for (var m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(selectedThang == m)">Tháng @m</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="nam" class="form-label fw-semibold small text-muted">Năm</label>
+                <select id="nam" name="nam" class="form-select form-select-sm">
+                    @foreach (var y in years)
+                    {
+                        <option value="@y" selected="@(selectedNam == y)">Năm @y</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Xem bảng công
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Tháng hiện tại">
+                    <i class="bi bi-calendar-event"></i>
+                </a>
+            </div>
+            <div class="col-12 col-md-3 text-md-end">
+                <div class="small text-muted">Tổng thực lĩnh kỳ lọc</div>
+                <div class="h5 fw-bold text-primary tabular-nums mb-0">@tongQuyLuong.ToString("N0") ₫</div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Card bảng chấm công & lương -->
+<div class="main-card card">
+    <div class="card-header">
+        <h2 class="card-header-title">
+            <i class="bi bi-cash-stack"></i>
+            BẢNG CHẤM CÔNG &amp; LƯƠNG
+        </h2>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3">
+                <i class="bi bi-plus-lg me-1"></i>Thêm mới
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4" style="min-width: 170px;">Nhân viên</th>
+                        <th style="min-width: 130px;">Phòng ban</th>
+                        <th style="min-width: 140px;">Chức vụ</th>
+                        <th class="text-center" style="width: 110px;">Kỳ lương</th>
+                        <th class="text-end" style="min-width: 135px;">Lương cơ bản</th>
+                        <th class="text-center" style="width: 110px;">Hệ số PC</th>
+                        <th class="text-center" style="width: 120px;">Ngày công</th>
+                        <th class="text-end" style="min-width: 150px;">Tổng lương</th>
+                        @if (isAdmin)
+                        {
+                            <th class="text-end pe-4" style="width: 160px;">Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold text-dark">@(item.NhanVien?.HoTen ?? $"NV #{item.MaNV}")</div>
+                                    <small class="text-muted">Mã NV: #@item.MaNV</small>
+                                </td>
+                                <td>@(item.NhanVien?.PhongBan?.TenPB ?? "—")</td>
+                                <td>@(item.NhanVien?.ChucVu?.TenCV ?? "—")</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">Tháng @item.Thang/@item.Nam</span>
+                                </td>
+                                <td class="text-end tabular-nums text-nowrap">@((item.NhanVien?.LuongCoBan ?? 0m).ToString("N0")) ₫</td>
+                                <td class="text-center">x @((item.NhanVien?.ChucVu?.HeSoPhuCap ?? 1.0).ToString("0.0#"))</td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill px-3 py-2" style="background-color: #e0f3ff; color: #3f6ad8;">
+                                        @item.SoNgayCong.ToString("0.##") ngày
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold text-success tabular-nums text-nowrap">@item.TongLuong.ToString("N0") ₫</td>
+                                @if (isAdmin)
+                                {
+                                    <td class="text-end pe-4 text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@item.MaCC" class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MaCC" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(isAdmin ? 9 : 8)" class="text-center py-4 text-muted">
+                                Chưa có dữ liệu chấm công cho kỳ đã chọn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

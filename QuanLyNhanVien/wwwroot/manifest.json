@@ -1,0 +1,8 @@
+{
+  "name": "Quản Lý Nhân Viên - HR Management",
+  "short_name": "QL Nhân Viên",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1f4f6",
+  "theme_color": "#3f6ad8"
+}

@@ -1,0 +1,271 @@
+@model QuanLyNhanVien.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3f6ad8" />
+    <link rel="manifest" href="~/manifest.json" />
+    <title>@ViewData["Title"] - QL Nhân Viên</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        body {
+            min-height: 100vh;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #ffffff;
+            color: #343a40;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .split-layout {
+            min-height: 100vh;
+        }
+
+        .login-banner {
+            background: linear-gradient(135deg, #3f6ad8 0%, #667eea 52%, #764ba2 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-banner::before,
+        .login-banner::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+
+        .login-banner::before {
+            width: 340px;
+            height: 340px;
+            top: -110px;
+            right: -90px;
+        }
+
+        .login-banner::after {
+            width: 260px;
+            height: 260px;
+            bottom: -90px;
+            left: -70px;
+        }
+
+        .banner-brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(6px);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .banner-feature {
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+        }
+
+        .login-form-pane {
+            background-color: #ffffff;
+        }
+
+        .login-form-box {
+            max-width: 410px;
+            width: 100%;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            border-color: #dee2e6;
+            font-size: 0.92rem;
+        }
+
+        .form-control:focus {
+            border-color: #3f6ad8;
+            box-shadow: 0 0 0 0.2rem rgba(63, 106, 216, 0.18);
+        }
+
+        .btn-arch-primary {
+            background-color: #3f6ad8;
+            border-color: #3f6ad8;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-weight: 600;
+            box-shadow: 0 6px 16px rgba(63, 106, 216, 0.28);
+        }
+
+        .btn-arch-primary:hover {
+            background-color: #2952c8;
+            border-color: #2952c8;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0 split-layout">
+            <!-- Nửa trái: Banner giới thiệu hệ thống gradient xanh tím -->
+            <div class="col-12 col-lg-6 login-banner d-flex flex-column justify-content-between p-4 p-md-5">
+                <div class="position-relative" style="z-index: 1;">
+                    <div class="d-flex align-items-center gap-3 mb-4 mb-lg-5">
+                        <span class="banner-brand-icon">
+                            <i class="bi bi-layers-fill"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bolder fs-5" style="letter-spacing: 0.04em;">HR ARCHITECT</div>
+                            <div class="small opacity-75">Enterprise HR Management Suite</div>
+                        </div>
+                    </div>
+
+                    <div class="py-2 py-lg-4">
+                        <h1 class="display-6 fw-bold mb-3">Nền tảng Quản trị Nhân sự hiện đại &amp; trực quan</h1>
+                        <p class="opacity-75 mb-4" style="max-width: 500px; line-height: 1.65;">
+                            Quản lý tập trung hồ sơ nhân viên, cơ cấu phòng ban, chức vụ, chấm công và tự động tính bảng lương chính xác theo chuẩn dữ liệu 3NF.
+                        </p>
+
+                        <div class="d-none d-sm-grid gap-3" style="max-width: 480px;">
+                            <div class="banner-feature d-flex align-items-center gap-3">
+                                <i class="bi bi-people-fill fs-4"></i>
+                                <div>
+                                    <div class="fw-semibold small">Quản lý nhân sự &amp; cơ cấu tổ chức</div>
+                                    <div class="small opacity-75">Tra cứu nhanh nhân viên theo phòng ban, chức vụ.</div>
+                                </div>
+                            </div>
+                            <div class="banner-feature d-flex align-items-center gap-3">
+                                <i class="bi bi-calculator-fill fs-4"></i>
+                                <div>
+                                    <div class="fw-semibold small">Chấm công &amp; tính lương tự động</div>
+                                    <div class="small opacity-75">Tự động áp dụng hệ số phụ cấp và số ngày công chuẩn.</div>
+                                </div>
+                            </div>
+                            <div class="banner-feature d-flex align-items-center gap-3">
+                                <i class="bi bi-shield-lock-fill fs-4"></i>
+                                <div>
+                                    <div class="fw-semibold small">Phân quyền Admin &amp; User rõ ràng</div>
+                                    <div class="small opacity-75">Bảo mật phiên đăng nhập bằng Cookie Authentication.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-relative small opacity-75 pt-3 d-none d-lg-block" style="z-index: 1;">
+                    &copy; @DateTime.Now.Year HR ARCHITECT &bull; ASP.NET Core MVC &amp; SQL Server
+                </div>
+            </div>
+
+            <!-- Nửa phải: Form đăng nhập nền trắng gọn gàng -->
+            <div class="col-12 col-lg-6 login-form-pane d-flex align-items-center justify-content-center p-4 p-md-5">
+                <div class="login-form-box">
+                    <div class="mb-4">
+                        <span class="badge rounded-pill mb-2 px-3 py-2" style="background-color: #e0f3ff; color: #3f6ad8;">
+                            <i class="bi bi-lock-fill me-1"></i>Cổng đăng nhập
+                        </span>
+                        <h2 class="h3 fw-bold text-dark mb-1">Chào mừng trở lại</h2>
+                        <p class="text-muted small mb-0">Vui lòng nhập tài khoản được cấp để truy cập hệ thống.</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Login" method="post" novalidate>
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 small mb-3" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                                <div asp-validation-summary="ModelOnly" class="mb-0"></div>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="TenDangNhap" class="form-label fw-semibold small text-secondary"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input asp-for="TenDangNhap"
+                                       class="form-control border-start-0 ps-0"
+                                       placeholder="Nhập tên đăng nhập"
+                                       autocomplete="username"
+                                       autofocus />
+                            </div>
+                            <span asp-validation-for="TenDangNhap" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MatKhau" class="form-label fw-semibold small text-secondary"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-key"></i>
+                                </span>
+                                <input asp-for="MatKhau"
+                                       id="passwordInput"
+                                       class="form-control border-start-0 border-end-0 ps-0"
+                                       placeholder="Nhập mật khẩu"
+                                       autocomplete="current-password" />
+                                <button class="btn btn-outline-secondary border-start-0 bg-light text-muted"
+                                        type="button"
+                                        id="togglePassword"
+                                        aria-label="Hiện hoặc ẩn mật khẩu">
+                                    <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label small text-muted"></label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-arch-primary w-100">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập hệ thống
+                        </button>
+                    </form>
+
+                    <div class="text-center text-muted small mt-4 d-lg-none">
+                        &copy; @DateTime.Now.Year HR ARCHITECT
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePasswordIcon');
+            if (toggleBtn && passwordInput && icon) {
+                toggleBtn.addEventListener('click', function () {
+                    const isPassword = passwordInput.getAttribute('type') === 'password';
+                    passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+                    icon.classList.toggle('bi-eye', !isPassword);
+                    icon.classList.toggle('bi-eye-slash', isPassword);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

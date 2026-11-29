@@ -1,0 +1,50 @@
+@model QuanLyNhanVien.Models.NhanVien
+@{
+    ViewData["Title"] = "Xóa Nhân viên";
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-danger mb-1">Xác nhận xóa Nhân viên</h1>
+    <p class="text-muted small mb-0">Hành động này cũng sẽ xóa tài khoản đăng nhập và dữ liệu chấm công liên quan (nếu có)</p>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Mã nhân viên</dt>
+                    <dd class="col-sm-8 fw-semibold">#@Model.MaNV</dd>
+
+                    <dt class="col-sm-4 text-muted">Họ tên</dt>
+                    <dd class="col-sm-8 fw-semibold text-dark">@Model.HoTen</dd>
+
+                    <dt class="col-sm-4 text-muted">Ngày sinh</dt>
+                    <dd class="col-sm-8">@Model.NgaySinh.ToString("dd/MM/yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">Phòng ban</dt>
+                    <dd class="col-sm-8">@(Model.PhongBan?.TenPB ?? "—")</dd>
+
+                    <dt class="col-sm-4 text-muted">Chức vụ</dt>
+                    <dd class="col-sm-8">@(Model.ChucVu?.TenCV ?? "—")</dd>
+
+                    <dt class="col-sm-4 text-muted">Lương cơ bản</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.LuongCoBan.ToString("N0") ₫</dd>
+
+                    <dt class="col-sm-4 text-muted">Email / SĐT</dt>
+                    <dd class="col-sm-8">@(Model.Email ?? "—") / @(Model.SDT ?? "—")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" asp-for="MaNV" />
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>Xác nhận xóa
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Hủy bỏ
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

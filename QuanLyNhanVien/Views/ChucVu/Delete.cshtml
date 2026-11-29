@@ -1,0 +1,54 @@
+@model QuanLyNhanVien.Models.ChucVu
+@{
+    ViewData["Title"] = "Xóa Chức vụ";
+}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-danger mb-1">Xác nhận xóa Chức vụ</h1>
+    <p class="text-muted small mb-0">Kiểm tra thông tin trước khi xóa khỏi hệ thống</p>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                @if (Model.NhanVien.Any())
+                {
+                    <div class="alert alert-warning d-flex align-items-center gap-2 small">
+                        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                        <div>
+                            Chức vụ này hiện có <strong>@Model.NhanVien.Count nhân viên</strong> đang đảm nhận.
+                            Hệ thống sẽ chặn thao tác xóa để đảm bảo toàn vẹn dữ liệu.
+                        </div>
+                    </div>
+                }
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Mã chức vụ</dt>
+                    <dd class="col-sm-8 fw-semibold">#@Model.MaCV</dd>
+
+                    <dt class="col-sm-4 text-muted">Tên chức vụ</dt>
+                    <dd class="col-sm-8 fw-semibold text-dark">@Model.TenCV</dd>
+
+                    <dt class="col-sm-4 text-muted">Hệ số phụ cấp</dt>
+                    <dd class="col-sm-8">x @Model.HeSoPhuCap.ToString("0.0#")</dd>
+
+                    <dt class="col-sm-4 text-muted">Số nhân viên</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-primary rounded-pill">@Model.NhanVien.Count</span>
+                    </dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex flex-wrap gap-2">
+                    <input type="hidden" asp-for="MaCV" />
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>Xác nhận xóa
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>Hủy bỏ
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

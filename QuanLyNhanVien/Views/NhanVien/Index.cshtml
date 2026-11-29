@@ -1,0 +1,154 @@
+@model IEnumerable<QuanLyNhanVien.Models.NhanVien>
+@{
+    ViewData["Title"] = "Quản lý Nhân viên";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="app-page-title">
+    <div class="d-flex align-items-center gap-3">
+        <div class="page-title-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+            <h1 class="page-title-heading">Quản lý Nhân viên</h1>
+            <p class="page-title-subheading">Tra cứu, tìm kiếm theo họ tên và lọc nhân sự theo phòng ban</p>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>@TempData["SuccessMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>@TempData["ErrorMessage"]</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+}
+
+<!-- Bộ lọc tìm kiếm -->
+<div class="main-card card mb-3">
+    <div class="card-body py-3">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="searchString" class="form-label fw-semibold small text-muted">Tìm theo họ tên</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text"
+                           id="searchString"
+                           name="searchString"
+                           value="@ViewBag.SearchString"
+                           class="form-control"
+                           placeholder="Nhập họ tên nhân viên..." />
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="maPB" class="form-label fw-semibold small text-muted">Lọc theo phòng ban</label>
+                <select id="maPB" name="maPB" asp-items="ViewBag.PhongBan" class="form-select form-select-sm">
+                    <option value="">-- Tất cả phòng ban --</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Lọc dữ liệu
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Card bảng danh sách nhân viên -->
+<div class="main-card card">
+    <div class="card-header">
+        <h2 class="card-header-title">
+            <i class="bi bi-table"></i>
+            DANH SÁCH NHÂN VIÊN
+        </h2>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3">
+                <i class="bi bi-plus-lg me-1"></i>Thêm mới
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4" style="width: 80px;">Mã NV</th>
+                        <th style="min-width: 170px;">Họ tên</th>
+                        <th style="min-width: 110px;">Ngày sinh</th>
+                        <th style="min-width: 90px;">Giới tính</th>
+                        <th style="min-width: 130px;">SĐT</th>
+                        <th style="min-width: 190px;">Email</th>
+                        <th style="min-width: 130px;">Phòng ban</th>
+                        <th style="min-width: 150px;">Chức vụ</th>
+                        <th class="text-end" style="min-width: 140px;">Lương cơ bản</th>
+                        @if (isAdmin)
+                        {
+                            <th class="text-end pe-4" style="width: 160px;">Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold text-muted">#@item.MaNV</td>
+                                <td class="fw-semibold text-dark">@item.HoTen</td>
+                                <td>@item.NgaySinh.ToString("dd/MM/yyyy")</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.GioiTinh) ? "—" : item.GioiTinh)</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.SDT) ? "—" : item.SDT)</td>
+                                <td class="text-muted">@(string.IsNullOrWhiteSpace(item.Email) ? "—" : item.Email)</td>
+                                <td>
+                                    <span class="badge px-2 py-1" style="background-color: #e0f3ff; color: #3f6ad8;">
+                                        @(item.PhongBan?.TenPB ?? "—")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-2 py-1">
+                                        @(item.ChucVu?.TenCV ?? "—")
+                                    </span>
+                                </td>
+                                <td class="text-end fw-semibold text-dark tabular-nums text-nowrap">@item.LuongCoBan.ToString("N0") ₫</td>
+                                @if (isAdmin)
+                                {
+                                    <td class="text-end pe-4 text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@item.MaNV" class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MaNV" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="@(isAdmin ? 10 : 9)" class="text-center py-4 text-muted">
+                                Không tìm thấy nhân viên nào phù hợp với điều kiện tìm kiếm.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

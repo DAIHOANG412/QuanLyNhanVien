@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="d-flex align-items-center justify-content-center py-5">
+    <div class="card border-0 shadow-sm rounded-4 text-center p-4 p-md-5" style="max-width: 520px; width: 100%;">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger"
+                  style="width: 76px; height: 76px; font-size: 2.25rem;">
+                <i class="bi bi-shield-lock-fill"></i>
+            </span>
+        </div>
+        <h2 class="h4 fw-bold text-dark mb-2">403 - Không có quyền truy cập</h2>
+        <p class="text-muted mb-4">
+            Tài khoản của bạn không có quyền thực hiện chức năng này.
+            Trang bạn yêu cầu chỉ dành cho tài khoản có quyền <strong>Admin</strong>.
+        </p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">
+                <i class="bi bi-house-door me-1"></i>Quay về Trang chủ
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-secondary px-4 w-100">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng nhập tài khoản khác
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

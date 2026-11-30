@@ -36,6 +36,9 @@ namespace QuanLyNhanVien.Migrations
                     b.Property<int>("Nam")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("NgayChamCongGanNhat")
+                        .HasColumnType("datetime2");
+
                     b.Property<double>("SoNgayCong")
                         .HasColumnType("float");
 

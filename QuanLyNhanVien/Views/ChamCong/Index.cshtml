@@ -6,18 +6,40 @@
     var selectedNam = (int)(ViewBag.SelectedNam ?? DateTime.Now.Year);
     var years = ViewBag.Years as List<int> ?? new List<int> { DateTime.Now.Year };
     var tongQuyLuong = (decimal)(ViewBag.TongQuyLuong ?? 0m);
+    var daChamCongHomNay = (bool)(ViewBag.DaChamCongHomNay ?? false);
+    var thoiGianChamCongHomNay = ViewBag.ThoiGianChamCongHomNay as DateTime?;
 }
 
 <div class="app-page-title">
-    <div class="d-flex align-items-center gap-3">
-        <div class="page-title-icon">
-            <i class="bi bi-calendar2-check-fill"></i>
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="page-title-icon">
+                <i class="bi bi-calendar2-check-fill"></i>
+            </div>
+            <div>
+                <h1 class="page-title-heading">Chấm công &amp; Bảng lương</h1>
+                <p class="page-title-subheading">
+                    @(isAdmin ? "Quản lý ngày công, tự động tính lương và thực hiện chấm công trong ngày" : "Thực hiện chấm công trong ngày và theo dõi bảng lương cá nhân theo từng kỳ")
+                </p>
+            </div>
         </div>
-        <div>
-            <h1 class="page-title-heading">Chấm công &amp; Bảng lương</h1>
-            <p class="page-title-subheading">
-                @(isAdmin ? "Quản lý ngày công và tự động tính lương cho toàn bộ nhân viên" : "Theo dõi ngày công và bảng lương cá nhân theo từng kỳ")
-            </p>
+
+        <!-- Nút Nhân viên / Admin tự chấm công trong ngày -->
+        <div class="d-flex align-items-center gap-2">
+            @if (daChamCongHomNay)
+            {
+                <button type="button" class="btn btn-success btn-sm px-3 py-2" disabled>
+                    <i class="bi bi-check-circle-fill me-1"></i>Đã chấm công hôm nay@(thoiGianChamCongHomNay.HasValue ? $" ({thoiGianChamCongHomNay.Value:HH:mm})" : "")
+                </button>
+            }
+            else
+            {
+                <form asp-action="ChamCongHomNay" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-success btn-sm px-3 py-2 fw-semibold">
+                        <i class="bi bi-fingerprint me-1"></i>Chấm công hôm nay (@DateTime.Now.ToString("dd/MM/yyyy"))
+                    </button>
+                </form>
+            }
         </div>
     </div>
 </div>
@@ -103,8 +125,9 @@
                         <th style="min-width: 140px;">Chức vụ</th>
                         <th class="text-center" style="width: 110px;">Kỳ lương</th>
                         <th class="text-end" style="min-width: 135px;">Lương cơ bản</th>
-                        <th class="text-center" style="width: 110px;">Hệ số PC</th>
+                        <th class="text-center" style="width: 100px;">Hệ số PC</th>
                         <th class="text-center" style="width: 120px;">Ngày công</th>
+                        <th class="text-center" style="min-width: 150px;">Chấm công gần nhất</th>
                         <th class="text-end" style="min-width: 150px;">Tổng lương</th>
                         @if (isAdmin)
                         {
@@ -134,6 +157,16 @@
                                         @item.SoNgayCong.ToString("0.##") ngày
                                     </span>
                                 </td>
+                                <td class="text-center text-muted small text-nowrap">
+                                    @if (item.NgayChamCongGanNhat.HasValue)
+                                    {
+                                        <span><i class="bi bi-clock me-1 text-success"></i>@item.NgayChamCongGanNhat.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+                                </td>
                                 <td class="text-end fw-bold text-success tabular-nums text-nowrap">@item.TongLuong.ToString("N0") ₫</td>
                                 @if (isAdmin)
                                 {
@@ -152,7 +185,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="@(isAdmin ? 9 : 8)" class="text-center py-4 text-muted">
+                            <td colspan="@(isAdmin ? 10 : 9)" class="text-center py-4 text-muted">
                                 Chưa có dữ liệu chấm công cho kỳ đã chọn.
                             </td>
                         </tr>

@@ -25,6 +25,9 @@ public class ChamCongController : Controller
         var selectedNam = nam ?? now.Year;
         var isAdmin = User.IsInRole("Admin");
 
+        var maNvClaim = User.FindFirst("MaNV")?.Value;
+        int.TryParse(maNvClaim, out var currentMaNV);
+
         var query = _context.ChamCong
             .Include(c => c.NhanVien)
                 .ThenInclude(nv => nv!.PhongBan)
@@ -34,8 +37,7 @@ public class ChamCongController : Controller
 
         if (!isAdmin)
         {
-            var maNvClaim = User.FindFirst("MaNV")?.Value;
-            if (int.TryParse(maNvClaim, out var currentMaNV))
+            if (currentMaNV > 0)
             {
                 query = query.Where(c => c.MaNV == currentMaNV);
             }
@@ -70,12 +72,96 @@ public class ChamCongController : Controller
         var maxYear = Math.Max(now.Year + 1, existingYears.Any() ? existingYears.Max() : now.Year + 1);
         var years = Enumerable.Range(minYear, maxYear - minYear + 1).Reverse().ToList();
 
+        // Kiểm tra trạng thái tự chấm công hôm nay của người đang đăng nhập
+        var daChamCongHomNay = false;
+        DateTime? thoiGianChamCongHomNay = null;
+        if (currentMaNV > 0)
+        {
+            var banGhiThangNay = await _context.ChamCong
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.MaNV == currentMaNV && c.Thang == now.Month && c.Nam == now.Year);
+
+            if (banGhiThangNay?.NgayChamCongGanNhat?.Date == now.Date)
+            {
+                daChamCongHomNay = true;
+                thoiGianChamCongHomNay = banGhiThangNay.NgayChamCongGanNhat;
+            }
+        }
+
         ViewBag.SelectedThang = selectedThang;
         ViewBag.SelectedNam = selectedNam;
         ViewBag.Years = years;
         ViewBag.TongQuyLuong = danhSachChamCong.Sum(c => c.TongLuong);
+        ViewBag.DaChamCongHomNay = daChamCongHomNay;
+        ViewBag.ThoiGianChamCongHomNay = thoiGianChamCongHomNay;
 
         return View(danhSachChamCong);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChamCongHomNay()
+    {
+        var maNvClaim = User.FindFirst("MaNV")?.Value;
+        if (!int.TryParse(maNvClaim, out var currentMaNV) || currentMaNV <= 0)
+        {
+            TempData["ErrorMessage"] = "Không xác định được hồ sơ nhân viên của tài khoản đang đăng nhập.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var nhanVien = await _context.NhanVien
+            .Include(nv => nv.ChucVu)
+            .FirstOrDefaultAsync(nv => nv.MaNV == currentMaNV);
+
+        if (nhanVien == null)
+        {
+            TempData["ErrorMessage"] = "Không tìm thấy thông tin nhân viên trong hệ thống.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var now = DateTime.Now;
+        var heSoPhuCap = nhanVien.ChucVu?.HeSoPhuCap ?? 1.0;
+
+        var chamCong = await _context.ChamCong
+            .FirstOrDefaultAsync(c => c.MaNV == currentMaNV && c.Thang == now.Month && c.Nam == now.Year);
+
+        if (chamCong != null)
+        {
+            if (chamCong.NgayChamCongGanNhat?.Date == now.Date)
+            {
+                TempData["ErrorMessage"] = $"Bạn đã chấm công ngày hôm nay ({now:dd/MM/yyyy}) lúc {chamCong.NgayChamCongGanNhat:HH:mm} rồi.";
+                return RedirectToAction(nameof(Index), new { thang = now.Month, nam = now.Year });
+            }
+
+            if (chamCong.SoNgayCong >= 31)
+            {
+                TempData["ErrorMessage"] = $"Số ngày công tháng {now.Month}/{now.Year} đã đạt giới hạn tối đa (31 ngày).";
+                return RedirectToAction(nameof(Index), new { thang = now.Month, nam = now.Year });
+            }
+
+            chamCong.SoNgayCong += 1;
+            chamCong.NgayChamCongGanNhat = now;
+            chamCong.TongLuong = TinhTongLuong(nhanVien.LuongCoBan, chamCong.SoNgayCong, heSoPhuCap);
+            _context.Update(chamCong);
+        }
+        else
+        {
+            chamCong = new ChamCong
+            {
+                MaNV = currentMaNV,
+                Thang = now.Month,
+                Nam = now.Year,
+                SoNgayCong = 1,
+                NgayChamCongGanNhat = now,
+                TongLuong = TinhTongLuong(nhanVien.LuongCoBan, 1, heSoPhuCap)
+            };
+            _context.Add(chamCong);
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Chấm công thành công ngày {now:dd/MM/yyyy} lúc {now:HH:mm}! Tổng ngày công tháng {now.Month}/{now.Year}: {chamCong.SoNgayCong:0.##} ngày (Tổng lương tạm tính: {chamCong.TongLuong:N0} ₫).";
+        return RedirectToAction(nameof(Index), new { thang = now.Month, nam = now.Year });
     }
 
     [Authorize(Roles = "Admin")]
@@ -181,6 +267,12 @@ public class ChamCongController : Controller
             ModelState.AddModelError(nameof(chamCong.Nam), "Năm không hợp lệ.");
         }
 
+        var existingChamCong = await _context.ChamCong.FirstOrDefaultAsync(c => c.MaCC == id);
+        if (existingChamCong == null)
+        {
+            return NotFound();
+        }
+
         var nhanVien = await _context.NhanVien
             .Include(nv => nv.ChucVu)
             .FirstOrDefaultAsync(nv => nv.MaNV == chamCong.MaNV);
@@ -210,24 +302,27 @@ public class ChamCongController : Controller
         }
 
         var heSoPhuCap = nhanVien.ChucVu?.HeSoPhuCap ?? 1.0;
-        chamCong.TongLuong = TinhTongLuong(nhanVien.LuongCoBan, chamCong.SoNgayCong, heSoPhuCap);
+        existingChamCong.MaNV = chamCong.MaNV;
+        existingChamCong.Thang = chamCong.Thang;
+        existingChamCong.Nam = chamCong.Nam;
+        existingChamCong.SoNgayCong = chamCong.SoNgayCong;
+        existingChamCong.TongLuong = TinhTongLuong(nhanVien.LuongCoBan, chamCong.SoNgayCong, heSoPhuCap);
 
         try
         {
-            _context.Update(chamCong);
             await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Đã cập nhật chấm công tháng {chamCong.Thang}/{chamCong.Nam} cho \"{nhanVien.HoTen}\" (Tổng lương: {chamCong.TongLuong:N0} ₫).";
+            TempData["SuccessMessage"] = $"Đã cập nhật chấm công tháng {existingChamCong.Thang}/{existingChamCong.Nam} cho \"{nhanVien.HoTen}\" (Tổng lương: {existingChamCong.TongLuong:N0} ₫).";
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!await _context.ChamCong.AnyAsync(e => e.MaCC == chamCong.MaCC))
+            if (!await _context.ChamCong.AnyAsync(e => e.MaCC == existingChamCong.MaCC))
             {
                 return NotFound();
             }
             throw;
         }
 
-        return RedirectToAction(nameof(Index), new { thang = chamCong.Thang, nam = chamCong.Nam });
+        return RedirectToAction(nameof(Index), new { thang = existingChamCong.Thang, nam = existingChamCong.Nam });
     }
 
     [Authorize(Roles = "Admin")]

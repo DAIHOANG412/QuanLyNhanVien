@@ -93,30 +93,11 @@ BEGIN
         [Nam] int NOT NULL,
         [SoNgayCong] float NOT NULL,
         [TongLuong] decimal(18,2) NOT NULL,
-        [NgayChamCongGanNhat] datetime2 NULL,
         [MaNV] int NOT NULL,
         CONSTRAINT [PK_ChamCong] PRIMARY KEY ([MaCC]),
         CONSTRAINT [FK_ChamCong_NhanVien_MaNV] FOREIGN KEY ([MaNV]) REFERENCES [dbo].[NhanVien] ([MaNV]) ON DELETE CASCADE
     );
     CREATE INDEX [IX_ChamCong_MaNV] ON [dbo].[ChamCong] ([MaNV]);
-END
-GO
-
-IF OBJECT_ID(N'[dbo].[ChamCongNgay]', N'U') IS NULL
-BEGIN
-    CREATE TABLE [dbo].[ChamCongNgay] (
-        [MaCCN] int NOT NULL IDENTITY(1,1),
-        [Ngay] date NOT NULL,
-        [GioVao] datetime2 NOT NULL,
-        [GioRa] datetime2 NULL,
-        [SoGioLam] float NOT NULL,
-        [TrangThai] nvarchar(50) NOT NULL,
-        [GhiChu] nvarchar(255) NULL,
-        [MaNV] int NOT NULL,
-        CONSTRAINT [PK_ChamCongNgay] PRIMARY KEY ([MaCCN]),
-        CONSTRAINT [FK_ChamCongNgay_NhanVien_MaNV] FOREIGN KEY ([MaNV]) REFERENCES [dbo].[NhanVien] ([MaNV]) ON DELETE CASCADE
-    );
-    CREATE UNIQUE INDEX [IX_ChamCongNgay_MaNV_Ngay] ON [dbo].[ChamCongNgay] ([MaNV], [Ngay]);
 END
 GO
 
@@ -166,11 +147,11 @@ GO
 IF NOT EXISTS (SELECT 1 FROM [dbo].[ChamCong])
 BEGIN
     SET IDENTITY_INSERT [dbo].[ChamCong] ON;
-    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [NgayChamCongGanNhat], [MaNV]) VALUES (1, 11, 2026, 27, 12461538.46, '2026-11-30T18:20:58.0000000', 3);
-    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [NgayChamCongGanNhat], [MaNV]) VALUES (2, 11, 2026, 11, 6092307.69, NULL, 2);
-    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [NgayChamCongGanNhat], [MaNV]) VALUES (3, 11, 2026, 18, 15576923.08, NULL, 6);
-    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [NgayChamCongGanNhat], [MaNV]) VALUES (4, 10, 2026, 11, 12692307.69, NULL, 1);
-    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [NgayChamCongGanNhat], [MaNV]) VALUES (5, 11, 2026, 27, 31153846.15, '2026-11-30T18:20:33.0000000', 1);
+    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [MaNV]) VALUES (1, 11, 2026, 26, 12000000.00, 3);
+    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [MaNV]) VALUES (2, 11, 2026, 11, 6092307.69, 2);
+    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [MaNV]) VALUES (3, 11, 2026, 18, 15576923.08, 6);
+    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [MaNV]) VALUES (4, 10, 2026, 11, 12692307.69, 1);
+    INSERT INTO [dbo].[ChamCong] ([MaCC], [Thang], [Nam], [SoNgayCong], [TongLuong], [MaNV]) VALUES (5, 11, 2026, 26, 30000000.00, 1);
     SET IDENTITY_INSERT [dbo].[ChamCong] OFF;
 END
 GO
@@ -178,8 +159,4 @@ GO
 -- Dong bo lich su Migration cho EF Core
 IF NOT EXISTS (SELECT 1 FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261129163839_InitialCreate')
     INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261129163839_InitialCreate', N'8.0.34');
-IF NOT EXISTS (SELECT 1 FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261130111635_AddNgayChamCongGanNhat')
-    INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261130111635_AddNgayChamCongGanNhat', N'8.0.34');
-IF NOT EXISTS (SELECT 1 FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = N'20261130112420_AddChamCongNgayCheckInOut')
-    INSERT INTO [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'20261130112420_AddChamCongNgayCheckInOut', N'8.0.34');
 GO

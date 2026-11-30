@@ -18,9 +18,6 @@ public class ChamCong
     [Column(TypeName = "decimal(18,2)")]
     public decimal TongLuong { get; set; }
 
-    [DataType(DataType.DateTime)]
-    public DateTime? NgayChamCongGanNhat { get; set; }
-
     [ForeignKey(nameof(NhanVien))]
     public int MaNV { get; set; }
 

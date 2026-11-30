@@ -41,6 +41,4 @@ public class NhanVien
     public TaiKhoan? TaiKhoan { get; set; }
 
     public ICollection<ChamCong> ChamCong { get; set; } = new List<ChamCong>();
-
-    public ICollection<ChamCongNgay> ChamCongNgay { get; set; } = new List<ChamCongNgay>();
 }

@@ -4,16 +4,7 @@
 
 ---
 
-## 1. Tài liệu cho nhóm (Báo cáo & Trello)
-
-- 📄 **Tài liệu đặc tả kỹ thuật cho Báo cáo**: [docs/BAO_CAO_KY_THUAT.md](docs/BAO_CAO_KY_THUAT.md)
-  - Gồm: Kiến trúc MVC, Sơ đồ ERD 5 bảng chuẩn 3NF, Từ điển dữ liệu, Đặc tả 16 Use Case (UC01–UC16), Công thức tính lương, Ma trận phân quyền RBAC và 13 Kịch bản kiểm thử (TC01–TC13).
-- 📋 **Kế hoạch bảng Trello (Agile/Scrum 4 Sprint)**: [docs/KE_HOACH_TRELLO.md](docs/KE_HOACH_TRELLO.md)
-  - Gồm: Cấu trúc cột, Nhãn màu, Toàn bộ thẻ công việc (Cards) kèm Checklist chi tiết và gợi ý phân công thành viên.
-
----
-
-## 2. Yêu cầu môi trường (cho thành viên chạy trên máy cá nhân)
+## 1. Yêu cầu môi trường (cho thành viên chạy trên máy cá nhân)
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - Microsoft SQL Server (mặc định đang cấu hình instance `.\SQLEXPRESS`)
@@ -24,7 +15,7 @@
 
 ---
 
-## 3. Hướng dẫn cài đặt & chạy nhanh
+## 2. Hướng dẫn cài đặt & chạy nhanh
 
 1. **Kiểm tra chuỗi kết nối SQL Server** trong `QuanLyNhanVien/appsettings.json`:
    ```json
@@ -55,7 +46,7 @@
 
 ---
 
-## 4. Tài khoản mặc định (Data Seeding)
+## 3. Tài khoản mặc định (Data Seeding)
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Quyền hạn |
 | :--- | :--- | :--- | :--- |

@@ -34,11 +34,13 @@
    ```
    *(Sửa `Server=.\\SQLEXPRESS` nếu máy bạn dùng instance khác, ví dụ `Server=.;` hoặc `(localdb)\\MSSQLLocalDB`.)*
 
-2. **Tạo Database & nạp dữ liệu mẫu tự động** (chạy từ thư mục `QuanLyNhanVien/QuanLyNhanVien`):
-   ```powershell
-   dotnet ef database update
-   ```
-   Lệnh này tự tạo database `QuanLyNhanVienDB` gồm 5 bảng chuẩn 3NF (`PhongBan`, `ChucVu`, `NhanVien`, `TaiKhoan`, `ChamCong`) cùng dữ liệu khởi tạo mẫu.
+2. **Tạo Database & nạp dữ liệu mẫu** (chọn 1 trong 2 cách):
+   - **Cách A — Dùng EF Core Migration** (chạy từ thư mục `QuanLyNhanVien/QuanLyNhanVien`):
+     ```powershell
+     dotnet ef database update
+     ```
+   - **Cách B — Chạy trực tiếp file SQL trong SSMS**:
+     Mở file [database/QuanLyNhanVienDB.sql](database/QuanLyNhanVienDB.sql) trong SQL Server Management Studio (SSMS) và nhấn **F5** (tự tạo database `QuanLyNhanVienDB`, 5 bảng chuẩn 3NF, khóa ngoại, dữ liệu mẫu và đồng bộ lịch sử migration).
 
 3. **Chạy ứng dụng Web**:
    ```powershell

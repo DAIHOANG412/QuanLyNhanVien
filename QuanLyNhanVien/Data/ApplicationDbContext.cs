@@ -15,6 +15,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<NhanVien> NhanVien { get; set; } = default!;
     public DbSet<TaiKhoan> TaiKhoan { get; set; } = default!;
     public DbSet<ChamCong> ChamCong { get; set; } = default!;
+    public DbSet<ChamCongNgay> ChamCongNgay { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +27,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<NhanVien>().ToTable("NhanVien");
         modelBuilder.Entity<TaiKhoan>().ToTable("TaiKhoan");
         modelBuilder.Entity<ChamCong>().ToTable("ChamCong");
+        modelBuilder.Entity<ChamCongNgay>().ToTable("ChamCongNgay");
 
         // Cấu hình mặc định cho ChucVu
         modelBuilder.Entity<ChucVu>()
@@ -63,6 +65,17 @@ public class ApplicationDbContext : DbContext
             .WithMany(nv => nv.ChamCong)
             .HasForeignKey(cc => cc.MaNV)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Quan hệ 1-N: NhanVien - ChamCongNgay (mỗi nhân viên 1 bản ghi Check-in/Check-out mỗi ngày)
+        modelBuilder.Entity<ChamCongNgay>()
+            .HasOne(ccn => ccn.NhanVien)
+            .WithMany(nv => nv.ChamCongNgay)
+            .HasForeignKey(ccn => ccn.MaNV)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ChamCongNgay>()
+            .HasIndex(ccn => new { ccn.MaNV, ccn.Ngay })
+            .IsUnique();
 
         // Data Seeding: 3 Phòng ban
         modelBuilder.Entity<PhongBan>().HasData(

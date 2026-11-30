@@ -55,6 +55,46 @@ namespace QuanLyNhanVien.Migrations
                     b.ToTable("ChamCong", (string)null);
                 });
 
+            modelBuilder.Entity("QuanLyNhanVien.Models.ChamCongNgay", b =>
+                {
+                    b.Property<int>("MaCCN")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaCCN"));
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("GioRa")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("GioVao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaNV")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<double>("SoGioLam")
+                        .HasColumnType("float");
+
+                    b.Property<string>("TrangThai")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("MaCCN");
+
+                    b.HasIndex("MaNV", "Ngay")
+                        .IsUnique();
+
+                    b.ToTable("ChamCongNgay", (string)null);
+                });
+
             modelBuilder.Entity("QuanLyNhanVien.Models.ChucVu", b =>
                 {
                     b.Property<int>("MaCV")
@@ -258,6 +298,17 @@ namespace QuanLyNhanVien.Migrations
                     b.Navigation("NhanVien");
                 });
 
+            modelBuilder.Entity("QuanLyNhanVien.Models.ChamCongNgay", b =>
+                {
+                    b.HasOne("QuanLyNhanVien.Models.NhanVien", "NhanVien")
+                        .WithMany("ChamCongNgay")
+                        .HasForeignKey("MaNV")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("NhanVien");
+                });
+
             modelBuilder.Entity("QuanLyNhanVien.Models.NhanVien", b =>
                 {
                     b.HasOne("QuanLyNhanVien.Models.ChucVu", "ChucVu")
@@ -296,6 +347,8 @@ namespace QuanLyNhanVien.Migrations
             modelBuilder.Entity("QuanLyNhanVien.Models.NhanVien", b =>
                 {
                     b.Navigation("ChamCong");
+
+                    b.Navigation("ChamCongNgay");
 
                     b.Navigation("TaiKhoan");
                 });

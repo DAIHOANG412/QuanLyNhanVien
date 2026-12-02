@@ -33,16 +33,12 @@
    - **Cách B — Chạy trực tiếp file SQL trong SSMS**:
      Mở file [database/QuanLyNhanVienDB.sql](database/QuanLyNhanVienDB.sql) trong SQL Server Management Studio (SSMS) và nhấn **F5** (tự tạo database `QuanLyNhanVienDB`, 5 bảng chuẩn 3NF, khóa ngoại, dữ liệu mẫu và đồng bộ lịch sử migration).
 
-3. **Chạy ứng dụng Web**:
+3. **Chạy ứng dụng Web** (từ thư mục `QuanLyNhanVien/QuanLyNhanVien`):
    ```powershell
-   dotnet run --launch-profile https
+   dotnet run
    ```
    Truy cập trình duyệt tại:
-   - `https://localhost:7270`
-   - `http://localhost:5146`
-
-4. **Chạy ở chế độ cửa sổ Desktop App Mode (Windows)**:
-   - Chạy `CreateDesktopShortcut.ps1` để tạo shortcut **Quan Ly Nhan Vien** ngoài Desktop, sau đó click đúp để mở như phần mềm desktop độc lập.
+   - `http://localhost:5146` (hoặc `https://localhost:7270` nếu chạy `dotnet run --launch-profile https`)
 
 ---
 

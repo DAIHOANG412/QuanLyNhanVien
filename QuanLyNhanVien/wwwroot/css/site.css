@@ -18,9 +18,19 @@
   --arch-sidebar-w: 276px;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @media (min-width: 768px) {
@@ -34,8 +44,11 @@ body,
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--arch-bg);
   color: var(--arch-text);
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Fixed Top Header (60px) */
@@ -44,12 +57,16 @@ body,
   top: 0;
   left: 0;
   right: 0;
+  width: 100%;
+  max-width: 100vw;
   height: var(--arch-header-h);
   background-color: var(--arch-white);
   box-shadow: var(--arch-shadow);
   z-index: 1040;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding: 0 1rem;
 }
 
@@ -62,10 +79,16 @@ body,
   padding-right: 0.75rem;
 }
 
+.arch-header-right {
+  min-width: 0;
+}
+
 @media (max-width: 991.98px) {
   .arch-header-left {
     width: auto;
-    gap: 0.75rem;
+    min-width: 0;
+    flex-shrink: 1;
+    gap: 0.5rem;
     padding-right: 0;
   }
 }
@@ -200,8 +223,12 @@ body,
 /* Main Shell Wrapper */
 .arch-container {
   display: flex;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   padding-top: var(--arch-header-h);
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Left Sidebar (260px, white, subtle shadow, collapsible on desktop & slide-in on mobile) */
@@ -268,11 +295,19 @@ body,
 
 .arch-main {
   flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   margin-left: var(--arch-sidebar-w);
   display: flex;
   flex-direction: column;
   transition: margin-left 0.25s ease;
+}
+
+.arch-main > main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Desktop collapsed state */
@@ -297,11 +332,14 @@ body,
 
 @media (max-width: 991.98px) {
   .arch-sidebar {
+    width: min(var(--arch-sidebar-w), 82vw);
     transform: translateX(-100%);
   }
 
   .arch-main {
     margin-left: 0;
+    width: 100%;
+    max-width: 100%;
   }
 
   body.sidebar-mobile-open .arch-sidebar {
@@ -606,4 +644,151 @@ body,
   padding: 0.85rem 1.5rem;
   font-size: 0.82rem;
   color: var(--arch-muted);
+}
+
+/* Responsive Cards, Tables & Mobile Polish */
+.card,
+.card-body,
+.main-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.arch-notif-dropdown {
+  width: 300px;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 10px;
+}
+
+.mobile-dept-item {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(26, 54, 126, 0.08);
+}
+
+.mobile-dept-item:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+  .arch-header {
+    padding: 0 0.65rem;
+    gap: 0.35rem;
+  }
+
+  .arch-header-left {
+    gap: 0.35rem;
+  }
+
+  .arch-logo {
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .arch-logo-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    border-radius: 8px;
+  }
+
+  .arch-logo-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .arch-logo-subtitle {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .arch-hamburger,
+  .arch-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .arch-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.78rem;
+  }
+
+  .app-page-title {
+    margin: -1rem -1rem 1rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .app-page-title .d-flex {
+    min-width: 0;
+  }
+
+  .page-title-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 1.25rem;
+  }
+
+  .page-title-heading {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .page-title-subheading {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .widget-numbers {
+    font-size: 1.45rem;
+  }
+
+  .widget-icon-circle {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+  }
+
+  .card-header {
+    padding: 0.8rem 1rem;
+  }
+
+  .table thead th {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .table tbody td {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .arch-footer {
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .arch-logo-subtitle {
+    display: none;
+  }
+
+  .arch-header {
+    padding: 0 0.5rem;
+  }
+
+  .arch-logo-title {
+    font-size: 0.85rem;
+  }
 }

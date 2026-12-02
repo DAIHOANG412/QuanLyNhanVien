@@ -16,12 +16,25 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <style>
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             min-height: 100vh;
             font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #ffffff;
             color: #343a40;
             -webkit-font-smoothing: antialiased;
+        }
+
+        @@media (max-width: 575.98px) {
+            .login-banner h1.display-6 {
+                font-size: 1.5rem;
+            }
         }
 
         .split-layout {
